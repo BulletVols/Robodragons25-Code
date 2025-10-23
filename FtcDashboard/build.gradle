@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 buildscript {
     ext.dashboard_version = '0.3.0-SNAPSHOT'
 
@@ -10,9 +11,13 @@ buildscript {
     }
 }
 
+=======
+>>>>>>> Stashed changes
 plugins {
-    id "com.moowork.node" version "1.2.0"
+    id 'com.android.library'
+    id 'kotlin-android'
 }
+<<<<<<< Updated upstream
 apply plugin: 'com.android.library'
 apply plugin: 'maven-publish'
 apply plugin: 'com.jfrog.bintray'
@@ -206,3 +211,17 @@ task cleanDash(type: Delete) {
 }
 
 clean.dependsOn cleanDash
+=======
+
+android {
+    namespace = "com.robodragons.ftcdashboard" // Dashboard package
+}
+
+apply from: '../build.common.gradle'
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
+>>>>>>> Stashed changes
