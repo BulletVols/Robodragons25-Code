@@ -4,8 +4,10 @@ import PropTypes from 'prop-types';
 import Heading from '../components/Heading';
 import { initOpMode, startOpMode, stopOpMode } from '../actions/opmode';
 import OpModeStatus from '../enums/OpModeStatus';
+import Icon from '../components/Icon';
+import IconGroup from '../components/IconGroup';
 
-const DEFAULT_OP_MODE = '$Stop$Robot$';
+const STOP_OP_MODE = '$Stop$Robot$';
 
 class OpModeView extends React.Component {
   constructor(props) {
@@ -19,13 +21,14 @@ class OpModeView extends React.Component {
   }
 
   static getDerivedStateFromProps(props, state) {
-    if (props.activeOpMode !== DEFAULT_OP_MODE) {
+    if (props.activeOpMode !== STOP_OP_MODE) {
       return {
         selectedOpMode: props.activeOpMode
       };
-    } else if (state.selectedOpMode === '') {
+    } else if (state.selectedOpMode === '' || 
+        props.opModeList.indexOf(state.selectedOpMode) === -1) {
       return {
-        selectedOpMode: props.opModeList[0]
+        selectedOpMode: props.opModeList[0] || ''
       };
     } else {
       return {};
@@ -55,7 +58,7 @@ class OpModeView extends React.Component {
 
     if (opModeList.length == 0) {
       return null;
-    } else if (activeOpMode === DEFAULT_OP_MODE) {
+    } else if (activeOpMode === STOP_OP_MODE) {
       return this.renderInitButton();
     } else if (activeOpModeStatus === OpModeStatus.INIT) {
       return (
@@ -66,13 +69,17 @@ class OpModeView extends React.Component {
       );
     } else if (activeOpModeStatus === OpModeStatus.RUNNING) {
       return this.renderStopButton();
+    } else if (activeOpModeStatus === OpModeStatus.STOPPED) {
+      return null;
     } else {
-      return <p>Unknown opmode status: {activeOpModeStatus}</p>;
+      return <p>Unknown op mode status: {activeOpModeStatus}</p>;
     }
   }
 
   render() {
     const { available, activeOpMode, opModeList, warningMessage, errorMessage } = this.props;
+
+    const { gamepad1Connected, gamepad2Connected } = this.props;
 
     if (!available) {
       return (
@@ -85,9 +92,16 @@ class OpModeView extends React.Component {
 
     return (
       <div>
-        <Heading level={2} text="Op Mode" />
-        <p/>
-        <select value={this.state.selectedOpMode} disabled={activeOpMode !== DEFAULT_OP_MODE} onChange={this.onChange}>
+        <Heading level={2} text="Op Mode">
+          <IconGroup>
+            <Icon opacity={ gamepad1Connected ? 1.0 : 0.3 } icon="gamepad" size="small" />
+            <Icon opacity={ gamepad2Connected ? 1.0 : 0.3 } icon="gamepad" size="small" />
+          </IconGroup>
+        </Heading>
+        <select style={{ marginRight: '8px' }} 
+          value={this.state.selectedOpMode} 
+          disabled={ activeOpMode !== STOP_OP_MODE || opModeList.length === 0 } 
+          onChange={this.onChange}>
           {
             opModeList.length === 0 ?
               (<option>Loading...</option>) :
@@ -98,7 +112,6 @@ class OpModeView extends React.Component {
                 ))
           }
         </select>
-        &nbsp;
         {this.renderButtons()}
         {
           errorMessage !== '' ?
@@ -120,9 +133,14 @@ OpModeView.propTypes = {
   opModeList: PropTypes.arrayOf(PropTypes.string).isRequired,
   warningMessage: PropTypes.string.isRequired,
   errorMessage: PropTypes.string.isRequired,
-  dispatch: PropTypes.func.isRequired
+  dispatch: PropTypes.func.isRequired,
+  gamepad1Connected: PropTypes.bool.isRequired,
+  gamepad2Connected: PropTypes.bool.isRequired
 };
 
-const mapStateToProps = ({ status }) => status;
+const mapStateToProps = ({ status, gamepad }) => ({
+  ...status,
+  ...gamepad
+});
 
 export default connect(mapStateToProps)(OpModeView);

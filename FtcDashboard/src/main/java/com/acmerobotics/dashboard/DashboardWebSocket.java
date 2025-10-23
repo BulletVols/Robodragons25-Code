@@ -3,9 +3,7 @@ package com.acmerobotics.dashboard;
 import android.util.Log;
 
 import com.acmerobotics.dashboard.message.Message;
-import com.acmerobotics.dashboard.message.MessageDeserializer;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import com.acmerobotics.dashboard.message.MessageType;
 
 import java.io.IOException;
 
@@ -16,11 +14,9 @@ import fi.iki.elonen.NanoWSD;
  * WebSocket connection to a dashboard client.
  */
 public class DashboardWebSocket extends NanoWSD.WebSocket {
-    public static final boolean DEBUG = true;
+    public static final String TAG = "DashboardWebSocket";
 
-    private static final Gson GSON = new GsonBuilder()
-            .registerTypeAdapter(Message.class, new MessageDeserializer())
-            .create();
+    private static final boolean DEBUG = false;
 
     private FtcDashboard dashboard;
 
@@ -31,20 +27,30 @@ public class DashboardWebSocket extends NanoWSD.WebSocket {
 
     @Override
     protected void onOpen() {
-        if (DEBUG) Log.i(FtcDashboard.TAG, "[OPEN]\t" + this.getHandshakeRequest().getRemoteIpAddress());
+        if (DEBUG) {
+            String ipAddr = getHandshakeRequest().getRemoteIpAddress();
+            Log.i(TAG, "[OPEN]\t" + ipAddr);
+        }
         dashboard.addSocket(this);
     }
 
     @Override
-    protected void onClose(NanoWSD.WebSocketFrame.CloseCode code, String reason, boolean initiatedByRemote) {
-        if (DEBUG) Log.i(FtcDashboard.TAG, "[CLOSE]\t" + this.getHandshakeRequest().getRemoteIpAddress());
+    protected void onClose(NanoWSD.WebSocketFrame.CloseCode code,
+                           String reason, boolean initiatedByRemote) {
+        if (DEBUG) {
+            String ipAddr = getHandshakeRequest().getRemoteIpAddress();
+            Log.i(TAG, "[CLOSE]\t" + ipAddr);
+        }
         dashboard.removeSocket(this);
     }
 
     @Override
     protected void onMessage(NanoWSD.WebSocketFrame message) {
-        Message msg = GSON.fromJson(message.getTextPayload(), Message.class);
-        if (DEBUG) Log.i(FtcDashboard.TAG, "[RECV]\t" + message.getTextPayload());
+        String payload = message.getTextPayload();
+        Message msg = dashboard.fromJson(payload, Message.class);
+        if (DEBUG && msg.getType() != MessageType.GET_ROBOT_STATUS) {
+            Log.i(TAG, "[RECV]\t" + payload);
+        }
         dashboard.onMessage(this, msg);
     }
 
@@ -63,11 +69,14 @@ public class DashboardWebSocket extends NanoWSD.WebSocket {
      */
     public void send(Message message) {
         try {
-            String messageStr = GSON.toJson(message);
-            if (DEBUG) Log.i(FtcDashboard.TAG, "[SENT]\t" + messageStr);
+            String messageStr = dashboard.toJson(message);
+            if (DEBUG && message.getType() != MessageType.RECEIVE_ROBOT_STATUS &&
+                    message.getType() != MessageType.RECEIVE_TELEMETRY) {
+                Log.i(TAG, "[SENT]\t" + messageStr);
+            }
             send(messageStr);
         } catch (IOException e) {
-            Log.w(FtcDashboard.TAG, e);
+            Log.w(TAG, e);
         }
     }
 

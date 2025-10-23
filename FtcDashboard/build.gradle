@@ -1,5 +1,6 @@
+<<<<<<< Updated upstream
 buildscript {
-    ext.dashboard_version = '0.1.0'
+    ext.dashboard_version = '0.3.0-SNAPSHOT'
 
     repositories {
         jcenter()
@@ -10,12 +11,17 @@ buildscript {
     }
 }
 
+=======
+>>>>>>> Stashed changes
 plugins {
-    id "com.moowork.node" version "1.2.0"
+    id 'com.android.library'
+    id 'kotlin-android'
 }
+<<<<<<< Updated upstream
 apply plugin: 'com.android.library'
 apply plugin: 'maven-publish'
 apply plugin: 'com.jfrog.bintray'
+apply plugin: 'checkstyle'
 
 android {
     compileSdkVersion 27
@@ -27,8 +33,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_1_7
+        targetCompatibility JavaVersion.VERSION_1_7
     }
 
     lintOptions {
@@ -48,10 +54,42 @@ node {
 
 task buildDash(type: NodeTask, dependsOn: yarn) {
     script = file("${project.projectDir}/dash/scripts/build.js")
+    execOverrides {
+        it.standardOutput = new ByteArrayOutputStream()
+    }
 }
 
 android.libraryVariants.all { variant ->
-    variant.preBuild.dependsOn buildDash
+    variant.mergeAssets.dependsOn buildDash
+}
+
+// adapted from https://github.com/Genymobile/gnirehtet/blob/master/config/android-checkstyle.gradle
+check.dependsOn 'checkstyle'
+
+checkstyle {
+    toolVersion = checkstyle_version
+}
+
+task checkstyle(type: Checkstyle) {
+    description = "Check Java style with Checkstyle"
+    configFile = rootProject.file("config/checkstyle/checkstyle.xml")
+    source = javaSources()
+    classpath = files()
+    ignoreFailures = true
+}
+
+def javaSources() {
+    def files = []
+    android.sourceSets.each { sourceSet ->
+        sourceSet.java.each { javaSource ->
+            javaSource.getSrcDirs().each {
+                if (it.exists()) {
+                    files.add(it)
+                }
+            }
+        }
+    }
+    return files
 }
 
 repositories {
@@ -62,6 +100,7 @@ repositories {
 
 dependencies {
     api(name: 'RobotCore-release', ext: 'aar')
+    api(name: 'FtcCommon-release', ext: 'aar')
 
     implementation('org.nanohttpd:nanohttpd-websocket:2.3.1') {
         exclude module: 'nanohttpd'
@@ -152,6 +191,7 @@ publishing {
 bintray {
     user = System.getenv('BINTRAY_USER')
     key = System.getenv('BINTRAY_KEY')
+    publish = true
     pkg {
         repo = 'maven'
         name = 'ftc-dashboard'
@@ -171,3 +211,17 @@ task cleanDash(type: Delete) {
 }
 
 clean.dependsOn cleanDash
+=======
+
+android {
+    namespace = "com.robodragons.ftcdashboard" // Dashboard package
+}
+
+apply from: '../build.common.gradle'
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
+>>>>>>> Stashed changes

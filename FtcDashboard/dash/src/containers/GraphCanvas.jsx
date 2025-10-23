@@ -15,7 +15,7 @@ class GraphCanvas extends React.Component {
   }
 
   componentDidMount() {
-    this.graph = new Graph(this.canvas);
+    this.graph = new Graph(this.canvas, this.props.options);
     this.renderGraph();
     document.addEventListener('keydown', this.handleDocumentKeydown);
   }
@@ -53,7 +53,7 @@ class GraphCanvas extends React.Component {
     if (!this.state.paused && this.canvas) {
       this.graph.render(0, 0,
         Math.min(this.canvas.parentElement.parentElement.clientWidth - 32, 2500),
-        Math.min(this.canvas.parentElement.parentElement.clientHeight - 50, 2500));
+        Math.min(this.canvas.parentElement.parentElement.clientHeight - 64, 2500));
       requestAnimationFrame(this.renderGraph);
     }
   }
@@ -70,7 +70,8 @@ const itemPropType = PropTypes.shape({
 
 GraphCanvas.propTypes = {
   timestamp: PropTypes.number.isRequired,
-  items: PropTypes.arrayOf(itemPropType).isRequired
+  items: PropTypes.arrayOf(itemPropType).isRequired,
+  options: PropTypes.object
 };
 
 export default GraphCanvas;

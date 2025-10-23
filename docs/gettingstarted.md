@@ -18,7 +18,7 @@ layout: default
     }
     ```
 
-1. Open `build.common.gradle` in `FtcRobotController`. In the `dependencies` section add `compile 'com.acmerobotics.dashboard:dashboard:0.1.0'` (replace `compile` with `implementation` in later versions of Gradle).
+1. Open `build.release.gradle` in `FtcRobotController`. In the `dependencies` section add `implementation 'com.acmerobotics.dashboard:dashboard:0.2.4'`.
 
 1. Repeat the previous step for `TeamCode` (and other modules you'd like to use the dashboard in).
 
@@ -56,7 +56,7 @@ layout: default
 
 1. Install [node](https://nodejs.org/en/download/) and [yarn](https://yarnpkg.com/en/docs/install) if not installed already.
 
-2. Run `yarn` in `<FTC project>/FtcDashboard/dash/` (_this only needs to be done once!_).
+2. Run `yarn` in `FtcDashboard/dash/` (_this only needs to be done once!_).
 
 3. If necessary, change the host in `dash/config.json`.
 

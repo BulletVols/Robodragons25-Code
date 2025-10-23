@@ -1,27 +1,16 @@
-/**
- * build.common.gradle
- *
- * Try to avoid editing this file, as it may be updated from time to time as the FTC SDK
- * evolves. Rather, if it is necessary to customize the build process, do those edits in
- * the build.gradle file in TeamCode.
- *
- * This file contains the necessary content of the 'build.gradle' files for robot controller
- * applications built using the FTC SDK. Each individual 'build.gradle' in those applications
- * can simply contain the one line:
- *
- *      apply from: '../build.common.gradle'
- *
- * which will pick up this file here. This approach allows makes it easier to integrate
- * updates to the FTC SDK into your code.
- */
-
-import java.util.regex.Pattern
-
-apply plugin: 'com.android.application'
+// build.common.gradle
+ext {
+    minSdkVersion = 21
+    targetSdkVersion = 34
+    compileSdkVersion = 34
+    javaVersion = JavaVersion.VERSION_17
+    kotlinJvmTarget = "17"
+}
 
 android {
+<<<<<<< Updated upstream
 
-    compileSdkVersion 27
+    compileSdkVersion 23
 
     signingConfigs {
         debug {
@@ -31,11 +20,19 @@ android {
             storePassword 'android'
         }
     }
+=======
+    compileSdk = compileSdkVersion
+>>>>>>> Stashed changes
+
+    aaptOptions {
+        noCompress "tflite"
+    }
 
     defaultConfig {
+<<<<<<< Updated upstream
         applicationId 'com.qualcomm.ftcrobotcontroller'
         minSdkVersion 19
-        targetSdkVersion 27
+        targetSdkVersion 19
 
         /**
          * We keep the versionCode and versionName of robot controller applications in sync with
@@ -67,6 +64,7 @@ android {
     }
 
     // Advanced user code might just want to use Vuforia directly, so we set up the libs as needed
+    // http://google.github.io/android-gradle-dsl/current/com.android.build.gradle.internal.dsl.BuildType.html
     buildTypes {
         release {
             // Disable debugging for release versions so it can be uploaded to Google Play.
@@ -77,6 +75,8 @@ android {
         }
         debug {
             debuggable true
+            jniDebuggable true
+            renderscriptDebuggable true
             ndk {
                 abiFilters "armeabi-v7a"
             }
@@ -84,19 +84,32 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_1_7
+        targetCompatibility JavaVersion.VERSION_1_7
+=======
+        minSdk = minSdkVersion
+        targetSdk = targetSdkVersion
     }
 
-    sourceSets.main {
-        jni.srcDirs = []
-        jniLibs.srcDir rootProject.file('libs')
+    compileOptions {
+        sourceCompatibility javaVersion
+        targetCompatibility javaVersion
+>>>>>>> Stashed changes
+    }
+
+    kotlinOptions {
+        jvmTarget = kotlinJvmTarget
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
     }
 }
 
 repositories {
-    flatDir {
-        dirs rootProject.file('libs')
-    }
+    google()
+    mavenCentral()
 }
-apply from: 'build.release.gradle'
